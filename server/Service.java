@@ -3,14 +3,13 @@ import java.net.Socket;
 import java.util.Scanner;
 
 public class Service implements Runnable {
-    final int CLIEN_PORT = 56676;
-
     private Socket s;
     private Scanner in;
     private Server srv;
 
-    public Service(Socket s) {
+    public Service(Socket s, Server srv) {
         this.s = s;
+        this.srv = srv;
     }
 
 	@Override
@@ -45,7 +44,10 @@ public class Service implements Runnable {
                 String direction = in.next();
 
                 System.out.printf("FROGGER MOVES %s\n", direction);
+                this.srv.frogger.move(direction);
             }
+            case "START":
+            case "STOP":
         }
 	}
 }
