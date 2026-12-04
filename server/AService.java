@@ -2,12 +2,12 @@ import java.io.IOException;
 import java.net.Socket;
 import java.util.Scanner;
 
-public class Service implements Runnable {
+public class AService implements Runnable {
     private Socket s;
     private Scanner in;
     private Server srv;
 
-    public Service(Socket s, Server srv) {
+    public AService(Socket s, Server srv) {
         this.s = s;
         this.srv = srv;
     }
@@ -44,10 +44,17 @@ public class Service implements Runnable {
                 String direction = in.next();
 
                 System.out.printf("FROGGER MOVES %s\n", direction);
-                this.srv.frogger.move(direction);
+                srv.frogger.move(direction);
             }
             case "START":
+                srv.start();
+                break;
             case "STOP":
+                srv.stop();
+                break;
+            case "GET_UPDATE":
+                String update = "UPDATE";
+                break;
         }
 	}
 }
