@@ -6,6 +6,7 @@ import java.net.Socket;
 
 public class Server implements Runnable {
     final int SERVER_PORT = 55565;
+    final int CLIENT_PORT = 56676;
 
     protected Frog frogger;
     private Rectangle goal;
@@ -35,6 +36,15 @@ public class Server implements Runnable {
             );
         }
         cars = new Car[5][4];
+        for (int r = 0; r < cars.length; r++) for (int c = 0; c < cars[r].length; c++) {
+			cars[r][c] = new Car(
+				GAME_PROPERTIES.SCREEN_WIDTH /3 *c +60 *r,
+				660 -60 *r,
+				r %2 > 0? -1 : 1,
+				2 +0.5 *r,
+				(r %4) +1
+			);
+		}
 
         Thread t1 = new Thread(new Runnable() {
             @Override
@@ -48,7 +58,7 @@ public class Server implements Runnable {
                             Socket s = server.accept();
                             System.out.println("Client connected");
 
-                            Service service = new Service(s, Server.this);
+                            AService service = new AService(s, Server.this);
                             Thread t2 = new Thread(service);
                             t2.start();
                         }
@@ -112,10 +122,10 @@ public class Server implements Runnable {
 
 			if (frogger.getX() < 0 || frogger.getX() > GAME_PROPERTIES.SCREEN_WIDTH -frogger.getWidth()) frogger.decreaseHealth();
 
-			if (frogger.getHitbox().intersects(goal) || frogger.getHealth() == 0) {
-				if (frogger.getHitbox().intersects(goal)) score += 50;
-				else if (frogger.getHealth() == 0) score -= 50;
-
+			Boolean reachedGoal = frogger.getHitbox().intersects(goal);
+			Boolean isDead = frogger.getHealth() == 0;
+			if (reachedGoal || isDead) {
+				score += reachedGoal? 50 : -50;
 				resetFrogger();
 				stop();
 			}
