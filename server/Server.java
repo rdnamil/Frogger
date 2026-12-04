@@ -6,7 +6,6 @@ import java.net.Socket;
 
 public class Server implements Runnable {
     final int SERVER_PORT = 55565;
-    final int CLIENT_PORT = 56676;
 
     protected Frog frogger;
     private Rectangle goal;
