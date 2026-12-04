@@ -6,6 +6,8 @@
 		</attributes>
 	</classpathentry>
 	<classpathentry kind="src" path="src"/>
+	<classpathentry kind="src" path="server"/>
+	<classpathentry kind="src" path="client"/>
 	<classpathentry kind="lib" path="/home/andrel/eclipse-workspace/Frogger/lib/sqlite-jdbc-3.39.3.0.jar">
 		<attributes>
 			<attribute name="module" value="true"/>
