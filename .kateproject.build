@@ -10,7 +10,7 @@
                 {
                     "build_cmd": "",
                     "name": "run",
-                    "run_cmd": "cd %w/bin && java -cp \".:$(xmlstarlet sel -t -m \"/classpath/classpathentry[@kind='lib']\" -v \"@path\" -n %w/.classpath | paste -sd:)\" Main"
+                    "run_cmd": "cd %w/bin && java -cp \".:$(xmlstarlet sel -t -m \"/classpath/classpathentry[@kind='lib']\" -v \"@path\" -n %w/.classpath | paste -sd:)\" %n"
                 }
             ]
         }
