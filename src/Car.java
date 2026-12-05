@@ -1,4 +1,4 @@
-public class Car extends Sprite implements Runnable {
+public class Car extends ASprite implements Runnable {
     private int dir;
     private double speed;
 
@@ -14,18 +14,18 @@ public class Car extends Sprite implements Runnable {
 
 	public void setMoving(Boolean moving) {
 		this.moving = moving;
-		t = new Thread(this, "Car");
+		t = new Thread(this);
 		t.start();
 	}
 
 	public Car() {
-        super(0, 0, 60, 60, "car_01.png");
+        super(0, 0, 60, 60);
         this.dir = 1;
         this.speed = 5;
     }
 
     public Car(int x, int y, int dir, double speed, int car) {
-        super(x, y, 60, 60, "car_0" +car +".png");
+        super(x, y, 60, 60);
         this.dir = dir;
         this.speed = speed;
     }

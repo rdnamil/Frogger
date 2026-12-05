@@ -1,4 +1,4 @@
-public class Log extends Sprite implements Runnable {
+public class Log extends ASprite implements Runnable {
     private int dir;
     private Frog frogger;
     private double speed;
@@ -28,14 +28,14 @@ public class Log extends Sprite implements Runnable {
 	}
 
 	public Log(Frog frogger) {
-        super(0, 0, 150, 60, "log.png");
+        super(0, 0, 150, 60);
         this.dir = 1;
 		this.speed = 2;
         this.frogger = frogger;
     }
 
     public Log(int x, int y, int dir, double speed, Frog frogger) {
-        super(x, y, 150, 60, "log.png");
+        super(x, y, 150, 60);
         this.dir = dir;
 		this.speed = speed;
         this.frogger = frogger;

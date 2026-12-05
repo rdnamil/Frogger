@@ -1,20 +1,9 @@
-import java.awt.Container;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
+import java.util.Arrays;
+import java.util.List;
 
-public class Frog extends Sprite implements KeyListener, ActionListener {
-    private Container content;
+public class Frog extends ASprite {
     private int health;
-
-	public Container getContent() {
-		return content;
-	}
-
-	public void setContent(Container content) {
-		this.content = content;
-	}
+    private String direction;
 
 	public int getHealth() {
 		return health;
@@ -24,17 +13,25 @@ public class Frog extends Sprite implements KeyListener, ActionListener {
 		this.health = health;
 	}
 
-	public Frog(Container content) {
-        super(0, 0, 60, 60, "frog_up.png");
-        this.content = content;
+	public String getDirection() {
+		return direction;
+	}
+
+	public void setDirection(String direction) {
+		String [] accepted = {"UP", "DOWN", "LEFT", "RIGHT"};
+		if (Arrays.asList(accepted).contains(direction)) this.direction = direction;
+	}
+
+	public Frog() {
+        super(0, 0, 60, 60);
         this.health = 1;
+        this.direction = "UP";
     }
 
-    public Frog(int x, int y, Container content) {
-        super(x, y, 60, 60, "frog_up.png");
-        this.content = content;
-        this.content.addKeyListener(this);
+    public Frog(int x, int y) {
+        super(x, y, 60, 60);
         this.health = 1;
+        this.direction = "UP";
     }
 
     public void increaseHealth() {
@@ -45,44 +42,21 @@ public class Frog extends Sprite implements KeyListener, ActionListener {
 		this.health--;
     }
 
-    @Override
-	public void actionPerformed(ActionEvent arg0) {}
-
-	@Override
-	public void keyPressed(KeyEvent arg0) {
-		if (moving) {
-			switch (arg0.getKeyCode()) {
-				case KeyEvent.VK_UP:
-					if (this.y -GameProperties.CHARACTER_STEP >= 0) {
-						this.setY(this.y -GameProperties.CHARACTER_STEP);
-						this.setSrc("frog_up.png");
-					}
-					break;
-				case KeyEvent.VK_DOWN:
-					if (this.y +GameProperties.CHARACTER_STEP <= GameProperties.SCREEN_HEIGHT -this.height) {
-						this.setY(this.y +GameProperties.CHARACTER_STEP);
-						this.setSrc("frog_down.png");
-					}
-					break;
-				case KeyEvent.VK_LEFT:
-					if (this.getX() -GameProperties.CHARACTER_STEP >= 0) {
-						this.setX(this.x -GameProperties.CHARACTER_STEP);
-						this.setSrc("frog_left.png");
-					}
-					break;
-				case KeyEvent.VK_RIGHT:
-					if (this.getX() +GameProperties.CHARACTER_STEP <= GameProperties.SCREEN_WIDTH -this.width) {
-						this.setX(this.x +GameProperties.CHARACTER_STEP);
-						this.setSrc("frog_right.png");
-					}
-					break;
-			}
+    public void move(String direction) {
+		switch (direction) {
+			case "UP":
+				this.setY(Math.max(0, this.y -GameProperties.CHARACTER_STEP));
+				break;
+			case "DOWN":
+				this.setY(Math.min(GameProperties.SCREEN_HEIGHT -this.height, this.y +GameProperties.CHARACTER_STEP));
+				break;
+			case "LEFT":
+				this.setX(Math.max(0, this.x -GameProperties.CHARACTER_STEP));
+				break;
+			case "RIGHT":
+				this.setX(Math.min(GameProperties.SCREEN_WIDTH -this.width, this.x +GameProperties.CHARACTER_STEP));
+				break;
 		}
-	}
-
-	@Override
-	public void keyReleased(KeyEvent arg0) {}
-
-	@Override
-	public void keyTyped(KeyEvent arg0) {}
+		setDirection(direction);
+    }
 }

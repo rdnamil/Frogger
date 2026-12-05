@@ -23,12 +23,12 @@ public class Server implements Runnable {
 
     public Server() {
         frogger = new Frog(390, 720);
-        goal = new Rectangle(0, 0, GAME_PROPERTIES.SCREEN_WIDTH, 60);
-        waterHazard = new Rectangle(0, 0, GAME_PROPERTIES.SCREEN_WIDTH, 360);
+        goal = new Rectangle(0, 0, GameProperties.SCREEN_WIDTH, 60);
+        waterHazard = new Rectangle(0, 0, GameProperties.SCREEN_WIDTH, 360);
         logs = new Log[5][4];
         for (int r = 0; r < logs.length; r++) for (int c = 0; c < logs[r].length; c++) {
             logs[r][c] = new Log(
-                GAME_PROPERTIES.SCREEN_WIDTH /3 *c +(GAME_PROPERTIES.SCREEN_WIDTH %120) *r,
+                GameProperties.SCREEN_WIDTH /3 *c +(GameProperties.SCREEN_WIDTH %120) *r,
 				300 -60 *r,
 				r %2 > 0? -1 : 1,
 				2 +0.5 *r,
@@ -38,7 +38,7 @@ public class Server implements Runnable {
         cars = new Car[5][4];
         for (int r = 0; r < cars.length; r++) for (int c = 0; c < cars[r].length; c++) {
 			cars[r][c] = new Car(
-				GAME_PROPERTIES.SCREEN_WIDTH /3 *c +60 *r,
+				GameProperties.SCREEN_WIDTH /3 *c +60 *r,
 				660 -60 *r,
 				r %2 > 0? -1 : 1,
 				2 +0.5 *r,
@@ -111,7 +111,7 @@ public class Server implements Runnable {
 
 			if (frogger.getHitbox().intersects(waterHazard)) frogger.decreaseHealth();
 
-			if (frogger.getX() < 0 || frogger.getX() > GAME_PROPERTIES.SCREEN_WIDTH -frogger.getWidth()) frogger.decreaseHealth();
+			if (frogger.getX() < 0 || frogger.getX() > GameProperties.SCREEN_WIDTH -frogger.getWidth()) frogger.decreaseHealth();
 
 			Boolean reachedGoal = frogger.getHitbox().intersects(goal);
 			Boolean isDead = frogger.getHealth() == 0;

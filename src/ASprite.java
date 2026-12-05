@@ -1,6 +1,6 @@
 import java.awt.Rectangle;
 
-public class Sprite {
+public class ASprite {
     protected int x;
     protected int y;
     protected int width;
@@ -60,7 +60,7 @@ public class Sprite {
 		this.moving = moving;
 	}
 
-	public Sprite() {
+	public ASprite() {
         super();
         this.x = 0;
         this.y = 0;
@@ -70,7 +70,7 @@ public class Sprite {
         this.moving = false;
 	}
 
-	public Sprite(int x, int y, int width, int height) {
+	public ASprite(int x, int y, int width, int height) {
         super();
         this.x = x;
         this.y = y;

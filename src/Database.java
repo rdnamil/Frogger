@@ -4,8 +4,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 
-import javax.swing.JOptionPane;
-
 public class Database {
     private Connection conn = null;
     private Statement stmt = null;
@@ -70,7 +68,7 @@ public class Database {
                     pstmtInsert.setString(1, name);
                     pstmtInsert.setInt(2, score);
                     pstmtInsert.executeUpdate();
-                    System.out.println("Score Successfully Inserted");
+                    System.out.println("Score successfully inserted");
                 }
 
                 conn.close();
@@ -83,7 +81,9 @@ public class Database {
         }
     }
 
-    public void displayHighscores() {
+    public String getHighscores() {
+        String highscores = "";
+
         try {
             Class.forName("org.sqlite.JDBC");
             System.out.println("Driver loaded");
@@ -96,18 +96,15 @@ public class Database {
                 String sqlSelect = "SELECT * FROM highscores ORDER BY score DESC";
                 try (PreparedStatement pstmtSelect = conn.prepareStatement(sqlSelect)) {
                     ResultSet rs = pstmtSelect.executeQuery();
-                    System.out.println("Displaying Highscores");
 
-                    String highscores = "";
                     int count = 0;
+                    String scores = "";
                     while (rs.next()) {
-                        if (count != 0) highscores += "\n";
                         count++;
-                        highscores += String.format("%d. %s...%04d", count, rs.getString("name"), rs.getInt("score"));
+                        scores += String.format(" %s %d", rs.getString("name"), rs.getInt("score"));
                     }
-                    if (count == 0)  highscores = "No Scores Submitted";
 
-                    JOptionPane.showMessageDialog(null, highscores, "test", JOptionPane.DEFAULT_OPTION);
+                    highscores += String.format("%d%s", count, scores);
 
                     rs.close();
                 }
@@ -118,7 +115,9 @@ public class Database {
         } catch (Exception e) {
             e.printStackTrace();
 
-        } finally {
         }
+
+        System.out.println("Returning highscores...");
+        return highscores;
     }
 }
