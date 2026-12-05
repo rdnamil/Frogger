@@ -57,5 +57,6 @@ public class Frog extends Sprite {
 				this.setX(Math.min(GAME_PROPERTIES.SCREEN_WIDTH, this.x +GAME_PROPERTIES.CHARACTER_STEP));
 				break;
 		}
+		setDirection(direction);
     }
 }

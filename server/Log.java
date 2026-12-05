@@ -54,7 +54,7 @@ public class Log extends Sprite implements Runnable {
 			if (hitbox.intersects(frogger.getHitbox()) && frogger.getMoving()) frogger.setX(frogger.getX() +vel);
 
 			try {
-				Thread.sleep(500);
+				Thread.sleep(17);
 
 			} catch (InterruptedException e) {
 				e.printStackTrace();

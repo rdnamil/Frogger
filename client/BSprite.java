@@ -30,6 +30,10 @@ public class BSprite {
 		this.lbl.setLocation(this.x, this.y);
 	}
 
+	public void setLocation(int x, int y) {
+        this.lbl.setLocation(x, y);
+	}
+
 	public int getWidth() {
 		return width;
 	}
@@ -81,6 +85,7 @@ public class BSprite {
         this.lbl = new JLabel();
         this.moving = false;
         this.content = content;
+        this.content.setComponentZOrder(this.lbl, 0);
         this.content.add(this.lbl);
 	}
 
@@ -97,6 +102,7 @@ public class BSprite {
         this.lbl.setLocation(this.x, this.y);
         this.content = content;
         this.content.add(this.lbl);
+        this.content.setComponentZOrder(this.lbl, 0);
         this.moving = false;
 	}
 }

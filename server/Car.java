@@ -41,7 +41,7 @@ public class Car extends Sprite implements Runnable {
             else setX(pos);
 
 			try {
-				Thread.sleep(500);
+				Thread.sleep(17);
 
 			} catch (InterruptedException e) {
 				e.printStackTrace();

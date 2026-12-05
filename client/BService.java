@@ -5,9 +5,11 @@ import java.util.Scanner;
 public class BService implements Runnable {
     private Socket s;
     private Scanner in;
+    private Client client;
 
-    public BService (Socket s) {
+    public BService (Socket s, Client client) {
         this.s = s;
+        this.client = client;
     }
 
     @Override
@@ -37,6 +39,43 @@ public class BService implements Runnable {
     }
 
     public void executeCommand(String command) throws IOException {
-        // do the things here
+        switch (command) {
+            case "SETUP":
+                System.out.println("Setting up game area...");
+
+                int logRows = in.nextInt();
+                int logCols = in.nextInt();
+
+                client.logs = new BSprite[logRows][logCols];
+
+                for (int r = 0; r < logRows; r++) for (int c = 0; c < logCols; c++) {
+                    client.logs[r][c] = new BSprite(0, 0, 150, 60, "log.png", client.content);
+                }
+
+                int carRows = in.nextInt();
+                int carCols = in.nextInt();
+
+                client.cars = new BSprite[carRows][carCols];
+
+                for (int r = 0; r < carRows; r++) for (int c = 0; c < carCols; c++) {
+                    client.cars[r][c] = new BSprite(0, 0, 150, 60, String.format("car_%02d.png", r %4 +1), client.content);
+                }
+
+                client.frogger = new BSprite(0, 0, 60, 60, "frog_up.png", client.content);
+
+                break;
+            case "UPDATE":
+                // System.out.println("Updating view...");
+
+                for (BSprite[] row : client.logs) for (BSprite log : row) log.setLocation(in.nextInt(), in.nextInt());
+                for (BSprite[] row : client.cars) for (BSprite car : row) car.setLocation(in.nextInt(), in.nextInt());
+                client.frogger.setLocation(in.nextInt(), in.nextInt());
+                int health = in.nextInt();
+                String dir = in.next();
+                client.frogger.setSrc(String.format("frog_%s.png", health > 0? dir.toLowerCase() : "dead"));
+                client.score.setText(String.format("%04d", in.nextInt()));
+                client.running = in.nextBoolean();
+                break;
+        }
     }
 }

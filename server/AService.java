@@ -28,12 +28,23 @@ public class AService implements Runnable {
                     OutputStream outstream = s.getOutputStream();
                     PrintWriter out = new PrintWriter(outstream);
 
-                    while (connected) {
-                        out.println("TEST");
-                        out.flush();
-                        // System.out.println("here");
+                    String command = String.format("SETUP %d %d %d %d\n", srv.logs.length, srv.logs[0].length, srv.cars.length, srv.cars[0].length);
 
-                        Thread.sleep(1000);
+                    out.print(command);
+                    out.flush();
+
+                    while (connected) {
+                        command = "UPDATE";
+                        for (Log[] row : srv.logs) for (Log log : row) command += String.format(" %d %d", log.getX(), log.getY());
+                        for (Car[] row : srv.cars) for (Car car : row) command += String.format(" %d %d", car.getX(), car.getY());
+                        command += String.format(" %d %d %d %s %d %b\n",
+                            srv.frogger.getX(), srv.frogger.getY(), srv.frogger.getHealth(), srv.frogger.getDirection(), srv.score, srv.running
+                        );
+
+                        out.print(command);
+                        out.flush();
+
+                        Thread.sleep(17);
                     }
                 } catch (IOException e) {
 
@@ -75,12 +86,13 @@ public class AService implements Runnable {
 
 	public void executeCommand(String command) throws IOException {
         switch (command) {
-            case "MOVE": {
+            case "MOVE": if (srv.frogger.getMoving()) {
                 String direction = in.next();
 
                 System.out.printf("FROGGER MOVES %s\n", direction);
                 srv.frogger.move(direction);
             }
+            break;
             case "START":
                 srv.start();
                 break;

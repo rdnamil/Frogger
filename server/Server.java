@@ -105,6 +105,7 @@ public class Server implements Runnable {
 			this.frogger.setMoving(true);
 			this.frogger.setX(390);
 			this.frogger.setY(720);
+			this.frogger.setDirection("UP");
 		}
 	}
 
@@ -124,13 +125,18 @@ public class Server implements Runnable {
 			Boolean reachedGoal = frogger.getHitbox().intersects(goal);
 			Boolean isDead = frogger.getHealth() == 0;
 			if (reachedGoal || isDead) {
-				score += reachedGoal? 50 : -50;
-				resetFrogger();
-				stop();
+                if (reachedGoal) {
+                    frogger.increaseHealth();
+                    score = Math.min(9999, score +50);
+
+                } else score = Math.max(0, score -50);
+
+                resetFrogger();
+				// stop();
 			}
 
 			try {
-				Thread.sleep(500);
+				Thread.sleep(17);
 
 			} catch (InterruptedException e) {
 				e.printStackTrace();

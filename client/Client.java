@@ -1,7 +1,10 @@
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
+import javax.swing.JLabel;
 
 import java.awt.Container;
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.io.IOException;
@@ -14,8 +17,12 @@ public class Client extends JFrame implements KeyListener {
     final static int SERVER_PORT = 55565;
     final static int CLIENT_PORT = 56676;
 
-    private Container content;
+    protected Container content;
     private BSprite background;
+    protected BSprite[][] logs;
+    protected BSprite[][] cars;
+    protected BSprite frogger;
+    protected JLabel score;
 
     public PrintWriter out;
     public Boolean running = true;
@@ -27,14 +34,21 @@ public class Client extends JFrame implements KeyListener {
 
     public Client() throws IOException {
         super("Frogger");
-        this.content = getContentPane();
+        content = getContentPane();
         setSize(GameProperties.SCREEN_WIDTH, GameProperties.SCREEN_HEIGHT);
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        this.content.setFocusable(true);
-        this.content.addKeyListener(this);
+        content.setFocusable(true);
+        content.addKeyListener(this);
 
-        background = new BSprite(0, 0, GameProperties.SCREEN_WIDTH, GameProperties.SCREEN_HEIGHT, "background.png", this.content);
+        background = new BSprite(0, 0, GameProperties.SCREEN_WIDTH, GameProperties.SCREEN_HEIGHT, "background.png", content);
+        score = new JLabel("0000");
+        content.add(score);
+        score.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
+        score.setForeground(Color.WHITE);
+        score.setLocation(0, 0);
+        score.setSize(GameProperties.SCREEN_WIDTH, 20);
+        content.setComponentZOrder(score, 0);
 
         Thread t1 = new Thread(new Runnable() {
             @Override
@@ -47,7 +61,7 @@ public class Client extends JFrame implements KeyListener {
                             Socket s;
                             try {
                                 s = client.accept();
-                                BService service = new BService(s);
+                                BService service = new BService(s, Client.this);
                                 Thread t2 = new Thread(service);
                                 t2.start();
                             } catch (IOException e) {
