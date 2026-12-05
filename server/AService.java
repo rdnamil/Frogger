@@ -31,7 +31,7 @@ public class AService implements Runnable {
                     while (connected) {
                         out.println("TEST");
                         out.flush();
-                        System.out.println("here");
+                        // System.out.println("here");
 
                         Thread.sleep(1000);
                     }

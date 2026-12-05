@@ -1,3 +1,7 @@
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+
+import java.awt.Container;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.io.IOException;
@@ -6,18 +10,32 @@ import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 
-public class Client implements KeyListener {
+public class Client extends JFrame implements KeyListener {
     final static int SERVER_PORT = 55565;
     final static int CLIENT_PORT = 56676;
+
+    private Container content;
+    private BSprite background;
 
     public PrintWriter out;
     public Boolean running = true;
 
     public static void main(String [] args) throws IOException {
         Client client = new Client();
+        client.setVisible(true);
     }
 
     public Client() throws IOException {
+        super("Frogger");
+        this.content = getContentPane();
+        setSize(GameProperties.SCREEN_WIDTH, GameProperties.SCREEN_HEIGHT);
+        setLayout(null);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        this.content.setFocusable(true);
+        this.content.addKeyListener(this);
+
+        background = new BSprite(0, 0, GameProperties.SCREEN_WIDTH, GameProperties.SCREEN_HEIGHT, "background.png", this.content);
+
         Thread t1 = new Thread(new Runnable() {
             @Override
             public void run() {
@@ -46,37 +64,40 @@ public class Client implements KeyListener {
         });
         t1.start();
 
-        Socket s = new Socket("localhost", SERVER_PORT);
-        OutputStream outstream = s.getOutputStream();
-        out = new PrintWriter(outstream);
+        Thread t2 = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Socket s = new Socket("localhost", SERVER_PORT);
+                    OutputStream outstream = s.getOutputStream();
+                    out = new PrintWriter(outstream);
 
-        while (running) {
-            try {
-                Thread.sleep(5000);
-                String command = "MOVE UP\n";
-                out.println(command);
-                out.flush();
-            } catch (InterruptedException e) {
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
             }
-        }
-
-        s.close();
+        });
+        t2.start();
     }
 
     @Override
 	public void keyPressed(KeyEvent arg0) {
         switch (arg0.getKeyCode()) {
             case KeyEvent.VK_UP:
-
+                out.println("MOVE UP\n");
+                out.flush();
                 break;
             case KeyEvent.VK_DOWN:
-
+                out.println("MOVE DOWN\n");
+                out.flush();
                 break;
             case KeyEvent.VK_LEFT:
-
+                out.println("MOVE LEFT\n");
+                out.flush();
                 break;
             case KeyEvent.VK_RIGHT:
-
+                out.println("MOVE RIGHT\n");
+                out.flush();
                 break;
         }
 	}

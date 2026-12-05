@@ -37,6 +37,6 @@ public class BService implements Runnable {
     }
 
     public void executeCommand(String command) throws IOException {
-        System.out.println("here");
+        // do the things here
     }
 }
