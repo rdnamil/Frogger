@@ -159,7 +159,7 @@ public class Client extends JFrame implements KeyListener, ActionListener {
 	}
 
 	public void displayHighscores(String[][] hscores) {
-        String highscores = "";
+        String highscores = "HIGHSCORES\n";
         for (int i = 0; i < hscores.length; i++) highscores += String.format("%d. %s...%s\n", i +1, hscores[i][0], hscores[i][1]);
 
         JOptionPane.showMessageDialog(null, highscores, "Highscores", JOptionPane.DEFAULT_OPTION);
