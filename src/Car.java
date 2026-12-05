@@ -41,7 +41,7 @@ public class Car extends ASprite implements Runnable {
             else setX(pos);
 
 			try {
-				Thread.sleep(17);
+				Thread.sleep(GameProperties.SLEEP_INTERVAL);
 
 			} catch (InterruptedException e) {
 				e.printStackTrace();

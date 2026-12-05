@@ -40,7 +40,7 @@ public class AService implements Runnable {
                             running = srv.running;
                         }
 
-                        Thread.sleep(17);
+                        Thread.sleep(GameProperties.SLEEP_INTERVAL);
                     }
                 } catch (IOException e) {
 

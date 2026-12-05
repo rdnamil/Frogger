@@ -126,7 +126,7 @@ public class Server implements Runnable {
 			}
 
 			try {
-				Thread.sleep(17);
+				Thread.sleep(GameProperties.SLEEP_INTERVAL);
 
 			} catch (InterruptedException e) {
 				e.printStackTrace();

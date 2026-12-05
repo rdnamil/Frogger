@@ -54,7 +54,7 @@ public class Log extends ASprite implements Runnable {
 			if (hitbox.intersects(frogger.getHitbox()) && frogger.getMoving()) frogger.setX(frogger.getX() +vel);
 
 			try {
-				Thread.sleep(17);
+				Thread.sleep(GameProperties.SLEEP_INTERVAL);
 
 			} catch (InterruptedException e) {
 				e.printStackTrace();
