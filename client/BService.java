@@ -75,6 +75,23 @@ public class BService implements Runnable {
                 client.frogger.setSrc(String.format("frog_%s.png", health > 0? dir.toLowerCase() : "dead"));
                 client.score.setText(String.format("%04d", in.nextInt()));
                 client.running = in.nextBoolean();
+                if (!client.running) client.resetButtons();
+                break;
+            case "RETURN_SCORES":
+                class Score {
+                    public String name;
+                    public int score;
+                }
+
+                String[][] hscores = new String[in.nextInt()][2];
+
+                for (String[] hscore : hscores) {
+                    hscore[0] = String.format("%.3s", in.next());
+                    hscore[1] = String.format("%04d", in.nextInt());
+                }
+
+                client.displayHighscores(hscores);
+
                 break;
         }
     }

@@ -11,6 +11,7 @@ public class AService implements Runnable {
     private Scanner in;
     private Server srv;
     private Boolean connected;
+    private PrintWriter out;
 
     public AService(Socket s, Server srv) {
         this.s = s;
@@ -26,23 +27,18 @@ public class AService implements Runnable {
                 try {
                     Socket s = new Socket("localhost", CLIENT_PORT);
                     OutputStream outstream = s.getOutputStream();
-                    PrintWriter out = new PrintWriter(outstream);
+                    out = new PrintWriter(outstream);
 
-                    String command = String.format("SETUP %d %d %d %d\n", srv.logs.length, srv.logs[0].length, srv.cars.length, srv.cars[0].length);
-
-                    out.print(command);
+                    out.print(String.format("SETUP %d %d %d %d\n", srv.logs.length, srv.logs[0].length, srv.cars.length, srv.cars[0].length));
                     out.flush();
 
+                    Boolean running = true;
                     while (connected) {
-                        command = "UPDATE";
-                        for (Log[] row : srv.logs) for (Log log : row) command += String.format(" %d %d", log.getX(), log.getY());
-                        for (Car[] row : srv.cars) for (Car car : row) command += String.format(" %d %d", car.getX(), car.getY());
-                        command += String.format(" %d %d %d %s %d %b\n",
-                            srv.frogger.getX(), srv.frogger.getY(), srv.frogger.getHealth(), srv.frogger.getDirection(), srv.score, srv.running
-                        );
+                        if (srv.running || running) {
+                            update();
 
-                        out.print(command);
-                        out.flush();
+                            running = srv.running;
+                        }
 
                         Thread.sleep(17);
                     }
@@ -99,6 +95,34 @@ public class AService implements Runnable {
             case "STOP":
                 srv.stop();
                 break;
+            case "SUBMIT":
+                String user = in.next();
+                System.out.println(String.format("New highscore %d submited by %s", srv.score, user));
+                srv.highscores.insertHighscore(user, srv.score);
+
+                srv.score = 0;
+                srv.resetFrogger();
+                update();
+                break;
+            case "GET_SCORES":
+                String score = String.format("RETURN_SCORES %s\n", srv.highscores.getHighscores());
+                System.out.println(score);
+
+                out.print(score);
+                out.flush();
+                break;
         }
+	}
+
+	public void update() {
+        String command = "UPDATE";
+        for (Log[] row : srv.logs) for (Log log : row) command += String.format(" %d %d", log.getX(), log.getY());
+        for (Car[] row : srv.cars) for (Car car : row) command += String.format(" %d %d", car.getX(), car.getY());
+        command += String.format(" %d %d %d %s %d %b\n",
+            srv.frogger.getX(), srv.frogger.getY(), srv.frogger.getHealth(), srv.frogger.getDirection(), srv.score, srv.running
+        );
+
+        out.print(command);
+        out.flush();
 	}
 }

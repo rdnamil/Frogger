@@ -14,6 +14,7 @@ public class Server implements Runnable {
     protected Car[][] cars;
     protected int score;
     protected Boolean running;
+    protected Database highscores;
     protected Thread t;
 
     public static void main(String [] args) throws IOException {
@@ -44,6 +45,9 @@ public class Server implements Runnable {
 				(r %4) +1
 			);
 		}
+		score = 0;
+		running = false;
+		highscores = new Database();
 
         Thread t1 = new Thread(new Runnable() {
             @Override
@@ -89,28 +93,15 @@ public class Server implements Runnable {
     }
 
     public void resetFrogger() {
-		try {
-			this.frogger.setMoving(false);
-			Thread.sleep(1000);
-
-		} catch (InterruptedException e) {
-			this.frogger.setMoving(true);
-			e.printStackTrace();
-
-		} catch (Exception e) {
-			this.frogger.setMoving(true);
-			e.printStackTrace();
-
-		} finally {
-			this.frogger.setMoving(true);
-			this.frogger.setX(390);
-			this.frogger.setY(720);
-			this.frogger.setDirection("UP");
-		}
-	}
+        frogger.setX(390);
+        frogger.setY(720);
+        frogger.increaseHealth();
+        frogger.setDirection("UP");
+    }
 
 	@Override
 	public void run() {
+        resetFrogger();
 		while(running) {
 			frogger.setHealth(1);
 
@@ -131,8 +122,7 @@ public class Server implements Runnable {
 
                 } else score = Math.max(0, score -50);
 
-                resetFrogger();
-				// stop();
+                stop();
 			}
 
 			try {

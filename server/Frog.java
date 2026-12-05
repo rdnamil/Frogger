@@ -48,13 +48,13 @@ public class Frog extends Sprite {
 				this.setY(Math.max(0, this.y -GAME_PROPERTIES.CHARACTER_STEP));
 				break;
 			case "DOWN":
-				this.setY(Math.min(GAME_PROPERTIES.SCREEN_HEIGHT, this.y +GAME_PROPERTIES.CHARACTER_STEP));
+				this.setY(Math.min(GAME_PROPERTIES.SCREEN_HEIGHT -this.height, this.y +GAME_PROPERTIES.CHARACTER_STEP));
 				break;
 			case "LEFT":
 				this.setX(Math.max(0, this.x -GAME_PROPERTIES.CHARACTER_STEP));
 				break;
 			case "RIGHT":
-				this.setX(Math.min(GAME_PROPERTIES.SCREEN_WIDTH, this.x +GAME_PROPERTIES.CHARACTER_STEP));
+				this.setX(Math.min(GAME_PROPERTIES.SCREEN_WIDTH -this.width, this.x +GAME_PROPERTIES.CHARACTER_STEP));
 				break;
 		}
 		setDirection(direction);
