@@ -32,6 +32,7 @@ public class Client extends JFrame implements KeyListener, ActionListener {
     private JButton shwHsBtn;
     public Boolean running;
     public Thread updateLoop;
+    public int player = 0;
 
     public static void main(String [] args) throws IOException {
         Client client = new Client();
@@ -85,26 +86,33 @@ public class Client extends JFrame implements KeyListener, ActionListener {
             public void run() {
                 synchronized(this) {
                     ServerSocket client;
-                    try {
-                        client = new ServerSocket(CLIENT_PORT);
-                        sendMessage("GET_SETUP\n");
-                        while (true) {
-                            Socket s;
-                            try {
-                                s = client.accept();
-                                BService service = new BService(s, Client.this);
-                                Thread t2 = new Thread(service);
-                                t2.start();
-                            } catch (IOException e) {
-                                e.printStackTrace();
+                    Boolean connected = false;
+                    while (!connected && player < 4) {
+                        try {
+                            client = new ServerSocket(CLIENT_PORT +player);
+                            sendMessage(String.format("GET_SETUP %d\n", player));
+                            connected = true;
+                            while (true) {
+                                Socket s;
+                                try {
+                                    s = client.accept();
+                                    BService service = new BService(s, Client.this);
+                                    Thread t2 = new Thread(service);
+                                    t2.start();
+                                } catch (IOException e) {
+                                    e.printStackTrace();
+                                }
+                                // System.out.println("Client connected");
                             }
-                            // System.out.println("Client connected");
+                        } catch (IOException e) {
+                            // e.printStackTrace();
+                            player++;
+                            continue;
                         }
-                    } catch (IOException e) {
-                        e.printStackTrace();
+                        // System.out.println("Waiting for server responses...");
                     }
-                    // System.out.println("Waiting for server responses...");
                 }
+                System.out.println("Lobby is full...");
             }
         });
         t1.start();
@@ -115,7 +123,7 @@ public class Client extends JFrame implements KeyListener, ActionListener {
                 while (true) {
                     try {
                         Thread.sleep(17);
-                        sendMessage("GET_UPDATE\n");
+                        sendMessage(String.format("GET_UPDATE %d\n", player));
                     } catch (InterruptedException e) {
                         e.printStackTrace();
                     } catch (Exception e) {

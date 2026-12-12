@@ -47,6 +47,19 @@ public class AService implements Runnable {
         }
 	}
 
+	private void sendMessage(String message, int player) {
+        try {
+            Socket s2 = new Socket("localhost", CLIENT_PORT +player);
+            OutputStream outstream = s2.getOutputStream();
+            PrintWriter out = new PrintWriter(outstream);
+            out.println(message);
+            out.flush();
+            s2.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+	}
+
 	private void processRequest () throws IOException {
         while (true) {
             if (!in.hasNext()) return;
@@ -60,18 +73,24 @@ public class AService implements Runnable {
 	private void executeCommand(String command) throws IOException {
         switch (command) {
             case "GET_SETUP":
-                sendMessage(String.format("SETUP %d %d %d %d\n", srv.logs.length, srv.logs[0].length, srv.cars.length, srv.cars[0].length));
+                {
+                    int player = in.nextInt();
+                    sendMessage(String.format("SETUP %d %d %d %d\n", srv.logs.length, srv.logs[0].length, srv.cars.length, srv.cars[0].length), player);
+                }
                 break;
 
             case "GET_UPDATE":
-                String state = "UPDATE";
-                for (Log[] row : srv.logs) for (Log log : row) state += String.format(" %d %d", log.getX(), log.getY());
-                for (Car[] row : srv.cars) for (Car car : row) state += String.format(" %d %d", car.getX(), car.getY());
-                state += String.format(" %d %d %d %s %d %b\n",
-                    srv.frogger.getX(), srv.frogger.getY(), srv.frogger.getHealth(), srv.frogger.getDirection(), srv.score, srv.running
-                );
+                {
+                    int player = in.nextInt();
+                    String state = "UPDATE";
+                    for (Log[] row : srv.logs) for (Log log : row) state += String.format(" %d %d", log.getX(), log.getY());
+                    for (Car[] row : srv.cars) for (Car car : row) state += String.format(" %d %d", car.getX(), car.getY());
+                    state += String.format(" %d %d %d %s %d %b\n",
+                        srv.frogger.getX(), srv.frogger.getY(), srv.frogger.getHealth(), srv.frogger.getDirection(), srv.score, srv.running
+                    );
 
-                sendMessage(state);
+                    sendMessage(state, player);
+                }
                 break;
 
             case "MOVE": if (srv.frogger.getMoving()) {
