@@ -30,9 +30,8 @@ public class Client extends JFrame implements KeyListener, ActionListener {
     protected JButton playBtn;
     private JButton submtBtn;
     private JButton shwHsBtn;
-
-    public PrintWriter out;
     public Boolean running;
+    public Thread updateLoop;
 
     public static void main(String [] args) throws IOException {
         Client client = new Client();
@@ -88,6 +87,7 @@ public class Client extends JFrame implements KeyListener, ActionListener {
                     ServerSocket client;
                     try {
                         client = new ServerSocket(CLIENT_PORT);
+                        sendMessage("GET_SETUP\n");
                         while (true) {
                             Socket s;
                             try {
@@ -98,51 +98,66 @@ public class Client extends JFrame implements KeyListener, ActionListener {
                             } catch (IOException e) {
                                 e.printStackTrace();
                             }
-                            System.out.println("Client connected");
+                            // System.out.println("Client connected");
                         }
                     } catch (IOException e) {
                         e.printStackTrace();
                     }
-                    System.out.println("Waiting for server responses...");
+                    // System.out.println("Waiting for server responses...");
                 }
             }
         });
         t1.start();
 
-        Thread t2 = new Thread(new Runnable() {
+        updateLoop = new Thread(new Runnable() {
             @Override
             public void run() {
-                try {
-                    Socket s = new Socket("localhost", SERVER_PORT);
-                    OutputStream outstream = s.getOutputStream();
-                    out = new PrintWriter(outstream);
-
-                } catch (IOException e) {
-                    e.printStackTrace();
+                while (true) {
+                    try {
+                        Thread.sleep(17);
+                        sendMessage("GET_UPDATE\n");
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
                 }
             }
         });
-        t2.start();
+    }
+
+    private void sendMessage(String message) {
+        try {
+            // System.out.println(String.format("Sending message %s", message));
+
+            Socket s = new Socket("localhost", SERVER_PORT);
+            OutputStream outstream = s.getOutputStream();
+            PrintWriter out = new PrintWriter(outstream);
+            out.println(message);
+            out.flush();
+            s.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     @Override
 	public void keyPressed(KeyEvent arg0) {
         switch (arg0.getKeyCode()) {
             case KeyEvent.VK_UP:
-                out.println("MOVE UP\n");
-                out.flush();
+                sendMessage("MOVE UP\n");
                 break;
+
             case KeyEvent.VK_DOWN:
-                out.println("MOVE DOWN\n");
-                out.flush();
+                sendMessage("MOVE DOWN\n");
                 break;
+
             case KeyEvent.VK_LEFT:
-                out.println("MOVE LEFT\n");
-                out.flush();
+                sendMessage("MOVE LEFT\n");
                 break;
+
             case KeyEvent.VK_RIGHT:
-                out.println("MOVE RIGHT\n");
-                out.flush();
+                sendMessage("MOVE RIGHT\n");
                 break;
         }
 	}
@@ -174,8 +189,7 @@ public class Client extends JFrame implements KeyListener, ActionListener {
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		if (e.getSource() == playBtn) {
-			out.print("START\n");
-			out.flush();
+			sendMessage("START\n");
             playBtn.setLocation(0, GameProperties.SCREEN_WIDTH); // removing then adding has inconsistent results without repaint() so move off screen for same effect
             submtBtn.setLocation(0, GameProperties.SCREEN_WIDTH);
             shwHsBtn.setLocation(0, GameProperties.SCREEN_WIDTH);
@@ -183,16 +197,11 @@ public class Client extends JFrame implements KeyListener, ActionListener {
 		} else if (e.getSource() == submtBtn) {
             String username = JOptionPane.showInputDialog(null, "Please enter your name:");
             if (username != null && username.length() > 0) {
-                out.print(String.format("SUBMIT %s\n", username));
-                out.flush();
+                sendMessage(String.format("SUBMIT %s\n", username));
             }
-			// highscores.insertHighscore(JOptionPane.showInputDialog(null, "Please enter your name:"), scoreboard.getScore());
-			// scoreboard.setScore(0);
 
 		} else if (e.getSource() == shwHsBtn) {
-            out.print("GET_SCORES\n");
-            out.flush();
-			// highscores.displayHighscores();
+            sendMessage("GET_SCORES\n");
 
 		} else System.out.println("Unkown command");
 	}

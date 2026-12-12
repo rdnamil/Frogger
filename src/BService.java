@@ -62,8 +62,9 @@ public class BService implements Runnable {
                 }
 
                 client.frogger = new BSprite(0, 0, 60, 60, "frog_up.png", client.content);
-
+                client.updateLoop.start();
                 break;
+
             case "UPDATE":
                 // System.out.println("Updating view...");
 
@@ -77,6 +78,7 @@ public class BService implements Runnable {
                 client.running = in.nextBoolean();
                 if (!client.running) client.resetButtons();
                 break;
+
             case "RETURN_SCORES":
                 class Score {
                     public String name;
@@ -91,7 +93,6 @@ public class BService implements Runnable {
                 }
 
                 client.displayHighscores(hscores);
-
                 break;
         }
     }
