@@ -86,7 +86,8 @@ public class BService implements Runnable {
                     for (BSprite[] row : client.cars) for (BSprite car : row) car.setLocation(in.nextInt(), in.nextInt());
 
                     Boolean isMoving = in.nextBoolean();
-                    if (!isMoving && !client.showingControls) client.resetButtons();
+                    if (isMoving && client.showingControls) client.hideButtons();
+                    else if (!isMoving && !client.showingControls) client.showButtons();
                     client.score.setText(String.format("%04d", in.nextInt()));
                 }
                 break;

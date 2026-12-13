@@ -171,7 +171,7 @@ public class Client extends JFrame implements KeyListener, ActionListener {
         }
 	}
 
-	public void resetButtons() {
+	public void showButtons() {
 		playBtn.setLocation((int)(GameProperties.SCREEN_WIDTH /2 -playBtn.getSize().width /2), (int)(GameProperties.SCREEN_HEIGHT /2 -playBtn.getSize().height /2));
         content.setComponentZOrder(playBtn, 0);
 
@@ -181,6 +181,13 @@ public class Client extends JFrame implements KeyListener, ActionListener {
         shwHsBtn.setLocation((int)(GameProperties.SCREEN_WIDTH /2 -shwHsBtn.getSize().width /2), submtBtn.getLocation().y +shwHsBtn.getSize().height);
         content.setComponentZOrder(shwHsBtn, 0);
         showingControls = true;
+	}
+
+	public void hideButtons() {
+        playBtn.setLocation(0, GameProperties.SCREEN_WIDTH); // removing then adding has inconsistent results without repaint() so move off screen for same effect
+        submtBtn.setLocation(0, GameProperties.SCREEN_WIDTH);
+        shwHsBtn.setLocation(0, GameProperties.SCREEN_WIDTH);
+        showingControls = false;
 	}
 
 	public void displayHighscores(String[][] hscores) {
@@ -200,10 +207,6 @@ public class Client extends JFrame implements KeyListener, ActionListener {
 	public void actionPerformed(ActionEvent e) {
 		if (e.getSource() == playBtn) {
 			sendMessage(String.format("START %s\n", player));
-            playBtn.setLocation(0, GameProperties.SCREEN_WIDTH); // removing then adding has inconsistent results without repaint() so move off screen for same effect
-            submtBtn.setLocation(0, GameProperties.SCREEN_WIDTH);
-            shwHsBtn.setLocation(0, GameProperties.SCREEN_WIDTH);
-            showingControls = false;
 
 		} else if (e.getSource() == submtBtn) {
             String username = JOptionPane.showInputDialog(null, "Please enter your name:");
