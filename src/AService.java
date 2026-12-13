@@ -82,31 +82,33 @@ public class AService implements Runnable {
             case "GET_UPDATE":
                 {
                     int player = in.nextInt();
+                    Frog frog = srv.frogs[player];
                     String state = "UPDATE";
                     for (Log[] row : srv.logs) for (Log log : row) state += String.format(" %d %d", log.getX(), log.getY());
                     for (Car[] row : srv.cars) for (Car car : row) state += String.format(" %d %d", car.getX(), car.getY());
-                    state += String.format(" %d %d %d %s %d %b\n",
-                        srv.frogger.getX(), srv.frogger.getY(), srv.frogger.getHealth(), srv.frogger.getDirection(), srv.score, srv.running
+                    state += String.format(" %d %d %d %b %s %d\n",
+                        frog.getX(), frog.getY(), frog.getHealth(), frog.getMoving(), frog.getDirection(), srv.score
                     );
 
                     sendMessage(state, player);
                 }
                 break;
 
-            case "MOVE": if (srv.frogger.getMoving()) {
+            case "MOVE":
+                {
+                    int player = in.nextInt();
                     String direction = in.next();
+                    Frog frog = srv.frogs[player];
 
-                    System.out.printf("FROGGER MOVES %s\n", direction);
-                    srv.frogger.move(direction);
+                    if (frog.getMoving()) frog.move(direction);
                 }
                 break;
 
             case "START":
-                srv.start();
-                break;
-
-            case "STOP":
-                srv.stop();
+                {
+                    int player = in.nextInt();
+                    srv.resetFrog(player);
+                }
                 break;
 
             case "SUBMIT":
@@ -115,7 +117,6 @@ public class AService implements Runnable {
                 srv.highscores.insertHighscore(user, srv.score);
 
                 srv.score = 0;
-                srv.resetFrogger();
                 break;
 
             case "GET_SCORES":

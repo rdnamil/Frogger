@@ -71,12 +71,12 @@ public class BService implements Runnable {
                 for (BSprite[] row : client.logs) for (BSprite log : row) log.setLocation(in.nextInt(), in.nextInt());
                 for (BSprite[] row : client.cars) for (BSprite car : row) car.setLocation(in.nextInt(), in.nextInt());
                 client.frogger.setLocation(in.nextInt(), in.nextInt());
-                int health = in.nextInt();
+                Boolean isAlive = in.nextInt() > 0;
+                Boolean isMoving = in.nextBoolean();
                 String dir = in.next();
-                client.frogger.setSrc(String.format("frog_%s.png", health > 0? dir.toLowerCase() : "dead"));
+                client.frogger.setSrc(String.format("frog_%s.png", isAlive? dir.toLowerCase() : "dead"));
+                if (!isMoving && !client.showingControls) client.resetButtons();
                 client.score.setText(String.format("%04d", in.nextInt()));
-                client.running = in.nextBoolean();
-                if (!client.running) client.resetButtons();
                 break;
 
             case "RETURN_SCORES":

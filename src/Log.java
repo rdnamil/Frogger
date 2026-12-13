@@ -1,6 +1,6 @@
 public class Log extends ASprite implements Runnable {
     private int dir;
-    private Frog frogger;
+    private Frog[] frogs;
     private double speed;
 
     private Thread t;
@@ -13,12 +13,12 @@ public class Log extends ASprite implements Runnable {
 		this.dir = dir;
 	}
 
-	public Frog getFrogger() {
-		return frogger;
+	public Frog[] getFrogs() {
+		return frogs;
 	}
 
-	public void setFrogger(Frog frogger) {
-		this.frogger = frogger;
+	public void setFrogs(Frog[] frogs) {
+		this.frogs = frogs;
 	}
 
 	public void setMoving(Boolean moving) {
@@ -27,18 +27,18 @@ public class Log extends ASprite implements Runnable {
 		t.start();
 	}
 
-	public Log(Frog frogger) {
+	public Log(Frog[] frogs) {
         super(0, 0, 150, 60);
         this.dir = 1;
 		this.speed = 2;
-        this.frogger = frogger;
+        this.frogs = frogs;
     }
 
-    public Log(int x, int y, int dir, double speed, Frog frogger) {
+    public Log(int x, int y, int dir, double speed, Frog[] frogs) {
         super(x, y, 150, 60);
         this.dir = dir;
 		this.speed = speed;
-        this.frogger = frogger;
+        this.frogs = frogs;
     }
 
 	@Override
@@ -51,7 +51,7 @@ public class Log extends ASprite implements Runnable {
             else if (pos < -width) setX(GameProperties.SCREEN_WIDTH +width);
             else setX(pos);
 
-			if (hitbox.intersects(frogger.getHitbox()) && frogger.getMoving()) frogger.setX(frogger.getX() +vel);
+            for (Frog frog : frogs) if (hitbox.intersects(frog.getHitbox()) && frog.getMoving()) frog.setX(frog.getX() +vel);
 
 			try {
 				Thread.sleep(GameProperties.SLEEP_INTERVAL);

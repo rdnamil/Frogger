@@ -7,7 +7,7 @@ import java.net.Socket;
 public class Server implements Runnable {
     final int SERVER_PORT = 55565;
 
-    protected Frog frogger;
+    protected Frog[] frogs;
     private Rectangle goal;
     protected Rectangle waterHazard;
     protected Log[][] logs;
@@ -22,7 +22,10 @@ public class Server implements Runnable {
     }
 
     public Server() {
-        frogger = new Frog(390, 720);
+        frogs = new Frog[GameProperties.MAX_PLAYERS];
+        for (int i = 0; i < GameProperties.MAX_PLAYERS; i++) {
+            frogs[i] = new Frog(390, 720);
+        }
         goal = new Rectangle(0, 0, GameProperties.SCREEN_WIDTH, 60);
         waterHazard = new Rectangle(0, 0, GameProperties.SCREEN_WIDTH, 360);
         logs = new Log[5][4];
@@ -32,7 +35,7 @@ public class Server implements Runnable {
 				300 -60 *r,
 				r %2 > 0? -1 : 1,
 				2 +0.5 *r,
-				this.frogger
+				this.frogs
             );
         }
         cars = new Car[5][4];
@@ -74,55 +77,71 @@ public class Server implements Runnable {
             }
         });
         t1.start();
+        this.start();
     }
 
     public void start() {
         Thread t = new Thread(this);
         this.running = true;
-        this.frogger.setMoving(true);
+        for (Frog frog : frogs) frog.setMoving(false);
         for (Log[] row : logs) for (Log log : row) log.setMoving(true);
         for (Car[] row : cars) for (Car car : row) car.setMoving(true);
         t.start();
     }
 
-    public void stop() {
-        this.running = false;
-        this.frogger.setMoving(false);
-        for (Log[] row : logs) for (Log log : row) log.setMoving(false);
-        for (Car[] row : cars) for (Car car : row) car.setMoving(false);
+    public void resetFrog(Frog frog) {
+        frog.setX(390);
+        frog.setY(720);
+        frog.setDirection("UP");
+        frog.setMoving(true);
+        frog.revive();
     }
 
-    public void resetFrogger() {
-        frogger.setX(390);
-        frogger.setY(720);
-        frogger.increaseHealth();
-        frogger.setDirection("UP");
+    public void resetFrog(int player) {
+        Frog frog = frogs[player];
+        frog.setX(390);
+        frog.setY(720);
+        frog.setDirection("UP");
+        frog.setMoving(true);
     }
 
 	@Override
 	public void run() {
-        resetFrogger();
 		while(running) {
-			frogger.setHealth(1);
+			// for (Frog frog : frogs) frog.setHealth(1);
 
-			for (Car[] row : cars) for (Car car : row) if (frogger.getHitbox().intersects(car.getHitbox())) frogger.decreaseHealth();
+			// for (Car[] row : cars) for (Car car : row) if (frogger.getHitbox().intersects(car.getHitbox())) frogger.decreaseHealth();
 
-			for (Log[] row : logs) for (Log log : row) if (frogger.getHitbox().intersects(log.getHitbox())) frogger.increaseHealth();
+			// for (Log[] row : logs) for (Log log : row) if (frogger.getHitbox().intersects(log.getHitbox())) frogger.increaseHealth();
 
-			if (frogger.getHitbox().intersects(waterHazard)) frogger.decreaseHealth();
+			// if (frogger.getHitbox().intersects(waterHazard)) frogger.decreaseHealth();
 
-			if (frogger.getX() < 0 || frogger.getX() > GameProperties.SCREEN_WIDTH -frogger.getWidth()) frogger.decreaseHealth();
+            // if (frogger.getX() < 0 || frogger.getX() > GameProperties.SCREEN_WIDTH -frogger.getWidth()) frogger.decreaseHealth();
 
-			Boolean reachedGoal = frogger.getHitbox().intersects(goal);
-			Boolean isDead = frogger.getHealth() == 0;
-			if (reachedGoal || isDead) {
-                if (reachedGoal) {
-                    frogger.increaseHealth();
-                    score = Math.min(9999, score +50);
+			for (Frog frog : frogs) if (frog.getMoving()) {
+                frog.setHealth(1);
 
-                } else score = Math.max(0, score -50);
+                for (Car[] row : cars) for (Car car : row) if (frog.getHitbox().intersects(car.getHitbox())) frog.decreaseHealth();
 
-                stop();
+                for (Log[] row : logs) for (Log log : row) if (frog.getHitbox().intersects(log.getHitbox())) frog.increaseHealth();
+
+                if (frog.getHitbox().intersects(waterHazard)) frog.decreaseHealth();
+
+                if (frog.getX() < 0 || frog.getX() > GameProperties.SCREEN_WIDTH -frog.getWidth()) frog.decreaseHealth();
+
+                Boolean reachedGoal = frog.getHitbox().intersects(goal);
+                Boolean isDead = frog.getHealth() == 0;
+                if (reachedGoal || isDead) {
+                    if (reachedGoal) {
+                        score = Math.min(9999, score +50);
+                        frog.increaseHealth();
+                    }
+                    else {
+                        score = Math.max(0, score -50);
+                    }
+
+                    frog.setMoving(false);
+                }
 			}
 
 			try {

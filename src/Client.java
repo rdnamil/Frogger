@@ -30,9 +30,9 @@ public class Client extends JFrame implements KeyListener, ActionListener {
     protected JButton playBtn;
     private JButton submtBtn;
     private JButton shwHsBtn;
-    public Boolean running;
     public Thread updateLoop;
-    public int player = 0;
+    public int player;
+    public Boolean showingControls = false;
 
     public static void main(String [] args) throws IOException {
         Client client = new Client();
@@ -87,7 +87,8 @@ public class Client extends JFrame implements KeyListener, ActionListener {
                 synchronized(this) {
                     ServerSocket client;
                     Boolean connected = false;
-                    while (!connected && player < 4) {
+                    player = 0;
+                    while (!connected && player <= GameProperties.MAX_PLAYERS) {
                         try {
                             client = new ServerSocket(CLIENT_PORT +player);
                             sendMessage(String.format("GET_SETUP %d\n", player));
@@ -153,19 +154,19 @@ public class Client extends JFrame implements KeyListener, ActionListener {
 	public void keyPressed(KeyEvent arg0) {
         switch (arg0.getKeyCode()) {
             case KeyEvent.VK_UP:
-                sendMessage("MOVE UP\n");
+                sendMessage(String.format("MOVE %d UP\n", player));
                 break;
 
             case KeyEvent.VK_DOWN:
-                sendMessage("MOVE DOWN\n");
+                sendMessage(String.format("MOVE %d DOWN\n", player));
                 break;
 
             case KeyEvent.VK_LEFT:
-                sendMessage("MOVE LEFT\n");
+                sendMessage(String.format("MOVE %d LEFT\n", player));
                 break;
 
             case KeyEvent.VK_RIGHT:
-                sendMessage("MOVE RIGHT\n");
+                sendMessage(String.format("MOVE %d RIGHT\n", player));
                 break;
         }
 	}
@@ -179,6 +180,7 @@ public class Client extends JFrame implements KeyListener, ActionListener {
 
         shwHsBtn.setLocation((int)(GameProperties.SCREEN_WIDTH /2 -shwHsBtn.getSize().width /2), submtBtn.getLocation().y +shwHsBtn.getSize().height);
         content.setComponentZOrder(shwHsBtn, 0);
+        showingControls = true;
 	}
 
 	public void displayHighscores(String[][] hscores) {
@@ -197,10 +199,11 @@ public class Client extends JFrame implements KeyListener, ActionListener {
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		if (e.getSource() == playBtn) {
-			sendMessage("START\n");
+			sendMessage(String.format("START %s\n", player));
             playBtn.setLocation(0, GameProperties.SCREEN_WIDTH); // removing then adding has inconsistent results without repaint() so move off screen for same effect
             submtBtn.setLocation(0, GameProperties.SCREEN_WIDTH);
             shwHsBtn.setLocation(0, GameProperties.SCREEN_WIDTH);
+            showingControls = false;
 
 		} else if (e.getSource() == submtBtn) {
             String username = JOptionPane.showInputDialog(null, "Please enter your name:");
