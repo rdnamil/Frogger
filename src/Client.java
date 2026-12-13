@@ -23,9 +23,9 @@ public class Client extends JFrame implements KeyListener, ActionListener {
 
     protected Container content;
     private BSprite background;
+    protected BSprite[] frogs;
     protected BSprite[][] logs;
     protected BSprite[][] cars;
-    protected BSprite frogger;
     protected JLabel score;
     protected JButton playBtn;
     private JButton submtBtn;

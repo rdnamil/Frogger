@@ -94,7 +94,6 @@ public class Server implements Runnable {
         frog.setY(720);
         frog.setDirection("UP");
         frog.setMoving(true);
-        frog.revive();
     }
 
     public void resetFrog(int player) {
@@ -118,29 +117,33 @@ public class Server implements Runnable {
 
             // if (frogger.getX() < 0 || frogger.getX() > GameProperties.SCREEN_WIDTH -frogger.getWidth()) frogger.decreaseHealth();
 
-			for (Frog frog : frogs) if (frog.getMoving()) {
-                frog.setHealth(1);
+			for (Frog frog : frogs) {
+                frog.countdown();
 
-                for (Car[] row : cars) for (Car car : row) if (frog.getHitbox().intersects(car.getHitbox())) frog.decreaseHealth();
+                if (frog.getMoving()) {
+                    frog.setHealth(1);
 
-                for (Log[] row : logs) for (Log log : row) if (frog.getHitbox().intersects(log.getHitbox())) frog.increaseHealth();
+                    for (Car[] row : cars) for (Car car : row) if (frog.getHitbox().intersects(car.getHitbox())) frog.decreaseHealth();
 
-                if (frog.getHitbox().intersects(waterHazard)) frog.decreaseHealth();
+                    for (Log[] row : logs) for (Log log : row) if (frog.getHitbox().intersects(log.getHitbox())) frog.increaseHealth();
 
-                if (frog.getX() < 0 || frog.getX() > GameProperties.SCREEN_WIDTH -frog.getWidth()) frog.decreaseHealth();
+                    if (frog.getHitbox().intersects(waterHazard)) frog.decreaseHealth();
 
-                Boolean reachedGoal = frog.getHitbox().intersects(goal);
-                Boolean isDead = frog.getHealth() == 0;
-                if (reachedGoal || isDead) {
-                    if (reachedGoal) {
-                        score = Math.min(9999, score +50);
-                        frog.increaseHealth();
+                    if (frog.getX() < 0 || frog.getX() > GameProperties.SCREEN_WIDTH -frog.getWidth()) frog.decreaseHealth();
+
+                    Boolean reachedGoal = frog.getHitbox().intersects(goal);
+                    Boolean isDead = frog.getHealth() == 0;
+                    if (reachedGoal || isDead) {
+                        if (reachedGoal) {
+                            score = Math.min(9999, score +50);
+                            frog.increaseHealth();
+                        }
+                        else {
+                            score = Math.max(0, score -50);
+                        }
+
+                        frog.setMoving(false);
                     }
-                    else {
-                        score = Math.max(0, score -50);
-                    }
-
-                    frog.setMoving(false);
                 }
 			}
 

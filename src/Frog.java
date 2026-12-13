@@ -4,6 +4,7 @@ import java.util.List;
 public class Frog extends ASprite {
     private int health;
     private String direction;
+    private int deadMansSwitch;
 
 	public int getHealth() {
 		return health;
@@ -22,16 +23,30 @@ public class Frog extends ASprite {
 		if (Arrays.asList(accepted).contains(direction)) this.direction = direction;
 	}
 
+	public int getDeadMansSwitch() {
+		return this.deadMansSwitch;
+	}
+
+	public void countdown() {
+		this.deadMansSwitch = Math.max(0, this.deadMansSwitch -1);
+	}
+
+	public void checkin() {
+		this.deadMansSwitch = (int)(1000 /GameProperties.SLEEP_INTERVAL);
+	}
+
 	public Frog() {
         super(0, 0, 60, 60);
         this.health = 1;
         this.direction = "UP";
+        this.deadMansSwitch = 0;
     }
 
     public Frog(int x, int y) {
         super(x, y, 60, 60);
         this.health = 1;
         this.direction = "UP";
+        this.deadMansSwitch = 0;
     }
 
     public void increaseHealth() {

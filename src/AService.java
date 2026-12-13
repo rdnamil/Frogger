@@ -83,12 +83,24 @@ public class AService implements Runnable {
                 {
                     int player = in.nextInt();
                     Frog frog = srv.frogs[player];
+                    frog.checkin();
+
                     String state = "UPDATE";
+
+                    int clients = 0;
+                    String temp = "";
+                    for (Frog client : srv.frogs) {
+                        if (client.getDeadMansSwitch() != 0) {
+                            clients++;
+                            temp += String.format(" %d %d %d %s",
+                                client.getX(), client.getY(), client.getHealth(), client.getDirection()
+                            );
+                        }
+                    }
+                    state += String.format(" %d %s", clients, temp);
                     for (Log[] row : srv.logs) for (Log log : row) state += String.format(" %d %d", log.getX(), log.getY());
                     for (Car[] row : srv.cars) for (Car car : row) state += String.format(" %d %d", car.getX(), car.getY());
-                    state += String.format(" %d %d %d %b %s %d\n",
-                        frog.getX(), frog.getY(), frog.getHealth(), frog.getMoving(), frog.getDirection(), srv.score
-                    );
+                    state += String.format(" %b %d\n", frog.getMoving(), srv.score);
 
                     sendMessage(state, player);
                 }

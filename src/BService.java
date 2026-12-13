@@ -41,42 +41,54 @@ public class BService implements Runnable {
     public void executeCommand(String command) throws IOException {
         switch (command) {
             case "SETUP":
-                System.out.println("Setting up game area...");
+                {
+                    System.out.println("Setting up game area...");
 
-                int logRows = in.nextInt();
-                int logCols = in.nextInt();
+                    int logRows = in.nextInt();
+                    int logCols = in.nextInt();
+                    client.logs = new BSprite[logRows][logCols];
+                    for (int r = 0; r < logRows; r++) for (int c = 0; c < logCols; c++) {
+                        client.logs[r][c] = new BSprite(0, 0, 150, 60, "log.png", client.content);
+                    }
 
-                client.logs = new BSprite[logRows][logCols];
+                    int carRows = in.nextInt();
+                    int carCols = in.nextInt();
+                    client.cars = new BSprite[carRows][carCols];
+                    for (int r = 0; r < carRows; r++) for (int c = 0; c < carCols; c++) {
+                        client.cars[r][c] = new BSprite(0, 0, 150, 60, String.format("car_%02d.png", r %4 +1), client.content);
+                    }
 
-                for (int r = 0; r < logRows; r++) for (int c = 0; c < logCols; c++) {
-                    client.logs[r][c] = new BSprite(0, 0, 150, 60, "log.png", client.content);
+                    client.frogs = new BSprite[GameProperties.MAX_PLAYERS];
+                    for (int i = 0; i < client.frogs.length; i++) {
+                        client.frogs[i] = new BSprite(0, 0, 60, 60, "frog_up.png", client.content);
+                    }
+
+                    client.updateLoop.start();
                 }
-
-                int carRows = in.nextInt();
-                int carCols = in.nextInt();
-
-                client.cars = new BSprite[carRows][carCols];
-
-                for (int r = 0; r < carRows; r++) for (int c = 0; c < carCols; c++) {
-                    client.cars[r][c] = new BSprite(0, 0, 150, 60, String.format("car_%02d.png", r %4 +1), client.content);
-                }
-
-                client.frogger = new BSprite(0, 0, 60, 60, "frog_up.png", client.content);
-                client.updateLoop.start();
                 break;
 
             case "UPDATE":
-                // System.out.println("Updating view...");
+                {
+                    // System.out.println("Updating view...");
+                    int frogs = in.nextInt();
+                    for (int i = 0; i < client.frogs.length; i++) {
+                        BSprite frog = client.frogs[i];
 
-                for (BSprite[] row : client.logs) for (BSprite log : row) log.setLocation(in.nextInt(), in.nextInt());
-                for (BSprite[] row : client.cars) for (BSprite car : row) car.setLocation(in.nextInt(), in.nextInt());
-                client.frogger.setLocation(in.nextInt(), in.nextInt());
-                Boolean isAlive = in.nextInt() > 0;
-                Boolean isMoving = in.nextBoolean();
-                String dir = in.next();
-                client.frogger.setSrc(String.format("frog_%s.png", isAlive? dir.toLowerCase() : "dead"));
-                if (!isMoving && !client.showingControls) client.resetButtons();
-                client.score.setText(String.format("%04d", in.nextInt()));
+                        if (i < frogs) {
+                            frog.setLocation(in.nextInt(), in.nextInt());
+
+                            Boolean isAlive = in.nextInt() > 0;
+                            String dir = in.next();
+                            frog.setSrc(String.format("frog_%s.png", isAlive? dir.toLowerCase() : "dead"));
+                        } else frog.setLocation(GameProperties.SCREEN_WIDTH ,GameProperties.SCREEN_HEIGHT);
+                    }
+                    for (BSprite[] row : client.logs) for (BSprite log : row) log.setLocation(in.nextInt(), in.nextInt());
+                    for (BSprite[] row : client.cars) for (BSprite car : row) car.setLocation(in.nextInt(), in.nextInt());
+
+                    Boolean isMoving = in.nextBoolean();
+                    if (!isMoving && !client.showingControls) client.resetButtons();
+                    client.score.setText(String.format("%04d", in.nextInt()));
+                }
                 break;
 
             case "RETURN_SCORES":
